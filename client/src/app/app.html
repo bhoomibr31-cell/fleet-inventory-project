@@ -1,0 +1,92 @@
+<main class="page">
+  <section class="hero">
+    <p class="eyebrow">Fleet Operations</p>
+    <h1>{{ title }} System</h1>
+    <p class="subtitle">
+      Track stock levels, monitor shortages, and keep every unit deployment-ready.
+    </p>
+
+    <div class="meta">
+      <span class="chip">Backend: http://localhost:5000</span>
+      @if (currentUser) {
+        <span class="chip">Signed in: {{ currentUser.name }} ({{ currentUser.role }})</span>
+        <button type="button" class="chip chip-action" (click)="logout()">Logout</button>
+      } @else {
+        <span class="chip chip-muted">Not logged in yet</span>
+      }
+    </div>
+
+    @if (!currentUser) {
+      <div class="auth-grid">
+        <div class="auth-card">
+          <h3>Login</h3>
+          <input type="email" [(ngModel)]="loginEmail" placeholder="Email" />
+          <input type="password" [(ngModel)]="loginPassword" placeholder="Password" />
+          <button type="button" class="btn" [disabled]="authLoading" (click)="login()">
+            Login
+          </button>
+        </div>
+
+        <div class="auth-card">
+          <h3>Register</h3>
+          <input type="text" [(ngModel)]="registerName" placeholder="Name" />
+          <input type="email" [(ngModel)]="registerEmail" placeholder="Email" />
+          <input type="password" [(ngModel)]="registerPassword" placeholder="Password" />
+          <button type="button" class="btn" [disabled]="authLoading" (click)="register()">
+            Create Account
+          </button>
+        </div>
+      </div>
+
+      @if (authMessage) {
+        <p class="state error">{{ authMessage }}</p>
+      }
+    }
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Inventory Preview</h2>
+      <button type="button" class="btn" (click)="loadPreviewItems()">Refresh</button>
+    </div>
+
+    @if (loading) {
+      <p class="state">Loading inventory...</p>
+    }
+
+    @if (errorMessage) {
+      <p class="state error">{{ errorMessage }}</p>
+    }
+
+    @if (!loading && !errorMessage && previewItems.length === 0) {
+      <p class="state">No inventory items found yet.</p>
+    }
+
+    @if (!loading && previewItems.length > 0) {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>SKU</th>
+              <th>Category</th>
+              <th>Qty</th>
+              <th>Min</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of previewItems; track item._id || item.sku) {
+              <tr>
+                <td>{{ item.name }}</td>
+                <td>{{ item.sku }}</td>
+                <td>{{ item.category }}</td>
+                <td [class.low]="item.quantity <= item.minStockLevel">{{ item.quantity }}</td>
+                <td>{{ item.minStockLevel }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</main>
